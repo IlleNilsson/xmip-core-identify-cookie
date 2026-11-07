@@ -83,10 +83,7 @@ pub fn cookie<'a>(header: &'a str, name: &str) -> Option<&'a str> {
 }
 
 fn unquote(value: &str) -> &str {
-    value
-        .strip_prefix('"')
-        .and_then(|rest| rest.strip_suffix('"'))
-        .unwrap_or(value)
+    value.strip_circumfix('"', '"').unwrap_or(value)
 }
 
 impl TransportIdentifier for CookieIdentifier {
