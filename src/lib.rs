@@ -25,6 +25,7 @@
 
 use context::property::HTTP_COOKIE;
 use identify::{IdentifyError, Presented, StreamArrival, TransportIdentifier};
+use net::head::token_character;
 use xcore::{Arriving, Mechanism};
 
 /// The evidence name the cookie's name rides under.
@@ -49,7 +50,8 @@ impl CookieIdentifier {
         if name.is_empty() {
             return Err(IdentifyError::new("the cookie to read has no name"));
         }
-        if let Some(bad) = name.chars().find(|character| !is_token(*character)) {
+        // RFC 6265 section 4.1.1: a cookie name is a token.
+        if let Some(bad) = name.chars().find(|character| !token_character(*character)) {
             return Err(IdentifyError::new(format!(
                 "the cookie name {name:?} holds {bad:?}, which a cookie name cannot"
             )));
@@ -65,11 +67,6 @@ impl CookieIdentifier {
     pub fn name(&self) -> &str {
         &self.name
     }
-}
-
-/// RFC 6265 section 4.1.1: a cookie name is an RFC 7230 token.
-fn is_token(character: char) -> bool {
-    character.is_ascii_graphic() && !"()<>@,;:\\\"/[]?={}".contains(character)
 }
 
 /// The value of one cookie in a `Cookie` header, unquoted; the first where
