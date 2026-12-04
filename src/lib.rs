@@ -6,7 +6,7 @@
 //! `name=value` pairs separated by `; `. The transport puts that header on
 //! the arrival as `http.header.cookie`, and the identifier is built naming
 //! one cookie in it — a `party`, a `session` — whose value it presents under
-//! [`xcore::mechanism::cookie`], passed and with nothing behind it. Every
+//! [`mechanism`], passed and with nothing behind it. Every
 //! other cookie in the header is somebody else's and is not looked at, so a
 //! malformed neighbor never turns this one into an error.
 //!
@@ -27,6 +27,20 @@ use context::property::HTTP_COOKIE;
 use identify::{IdentifyError, Presented, StreamArrival, TransportIdentifier};
 use net::head::token_character;
 use xcore::{Arriving, Mechanism};
+
+/// The mechanism this module implements, declared here.
+///
+/// One named cookie.
+#[must_use]
+pub fn mechanism() -> Mechanism {
+    Mechanism::declare(
+        env!("CARGO_PKG_NAME"),
+        "cookie",
+        xcore::IdentityClass::SharedSecret,
+        xcore::Layer::Transport,
+        xcore::Assurance::Identifies,
+    )
+}
 
 /// The evidence name the cookie's name rides under.
 pub const COOKIE_NAME: &str = "cookie.name";
@@ -85,7 +99,7 @@ fn unquote(value: &str) -> &str {
 
 impl TransportIdentifier for CookieIdentifier {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::cookie()
+        crate::mechanism()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
